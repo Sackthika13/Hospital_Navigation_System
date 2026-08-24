@@ -9,7 +9,6 @@ export const exportHospitalDataToExcel = (
 ) => {
     const wb = XLSX.utils.book_new();
 
-    // 1. Campus Overview Sheet
     const campusRows = [
         ["Hospital Name", campusName],
         ["Generated Date", new Date().toLocaleString()],
@@ -20,7 +19,6 @@ export const exportHospitalDataToExcel = (
     const campusWs = XLSX.utils.aoa_to_sheet(campusRows);
     XLSX.utils.book_append_sheet(wb, campusWs, "Overview");
 
-    // 2. Departments Sheet
     const deptRows = departments.map((d: Department) => ({
         ID: d.id,
         "Name (EN)": d.name,
@@ -35,7 +33,6 @@ export const exportHospitalDataToExcel = (
     const deptWs = XLSX.utils.json_to_sheet(deptRows);
     XLSX.utils.book_append_sheet(wb, deptWs, "Departments");
 
-    // 3. Patients Sheet
     const patientRows = patients.map((p: Patient) => ({
         ID: p.id,
         Name: p.name,
@@ -47,7 +44,6 @@ export const exportHospitalDataToExcel = (
     const patientWs = XLSX.utils.json_to_sheet(patientRows);
     XLSX.utils.book_append_sheet(wb, patientWs, "Patients");
 
-    // 4. Floors Sheet
     const floorRows = floors.map((f: FloorInfo) => ({
         Level: f.floor,
         "Label (EN)": f.label,
@@ -57,6 +53,5 @@ export const exportHospitalDataToExcel = (
     const floorWs = XLSX.utils.json_to_sheet(floorRows);
     XLSX.utils.book_append_sheet(wb, floorWs, "Floors");
 
-    // Save File
     XLSX.writeFile(wb, `${campusName.replace(/\s+/g, '_')}_Master_Dataset.xlsx`);
 };

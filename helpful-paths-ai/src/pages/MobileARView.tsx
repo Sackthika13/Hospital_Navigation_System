@@ -35,13 +35,12 @@ const MobileARView = () => {
         };
     }, []);
 
-    // Mock AR Labels based on hallway positions
     const [targetDept, setTargetDept] = useState<any>(null);
-    const [distance, setDistance] = useState(45); // Mock meters
+    const [distance, setDistance] = useState(45);
 
     useEffect(() => {
         if (deptId) {
-            // Find dept from dataset
+
             import('@/data/hospitalData').then(({ HospitalDataset }) => {
                 const dept = HospitalDataset.departments.find((d: any) => d.id === deptId);
                 if (dept) setTargetDept(dept);
@@ -62,10 +61,9 @@ const MobileARView = () => {
         { id: 3, label: 'Emergency', time: '24/7', top: '45%', left: '15%', icon: <Activity size={14} /> },
     ];
 
-    // Rest of the code...
     return (
         <div className="fixed inset-0 bg-black overflow-hidden font-sans select-none">
-            {/* ... previous camera background ... */}
+            {}
             <div className="absolute inset-0 z-0">
                 {stream ? (
                     <video
@@ -81,7 +79,7 @@ const MobileARView = () => {
                 )}
             </div>
 
-            {/* GPS Tracking HUD */}
+            {}
             <div className="absolute top-24 left-6 z-50">
                 <div className="bg-black/60 backdrop-blur-md p-4 rounded-2xl border border-white/20">
                     <p className="text-[10px] font-black text-teal-400 uppercase tracking-[0.2em] mb-1">GPS Tracking</p>
@@ -92,7 +90,7 @@ const MobileARView = () => {
                 </div>
             </div>
 
-            {/* Floating Navigation Arrows */}
+            {}
             <div className="absolute inset-0 z-20 pointer-events-none">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 mt-12">
                     <motion.div
@@ -108,7 +106,7 @@ const MobileARView = () => {
                 </div>
             </div>
 
-            {/* ... HUD Bottom area ... */}
+            {}
             <div className="absolute inset-x-0 bottom-10 z-40 px-6">
                 <div className="flex items-end justify-between">
                     <div className="bg-black/60 backdrop-blur-xl p-5 rounded-3xl border border-white/10 w-56">
@@ -127,7 +125,7 @@ const MobileARView = () => {
                     </div>
 
                     <div className="w-28 h-28 bg-black/40 backdrop-blur-md rounded-full border border-teal-500/30 overflow-hidden relative p-1 shadow-[0_0_20px_rgba(45,212,191,0.2)]">
-                        {/* Radar Simulation */}
+                        {}
                         <div className="absolute inset-0 bg-black" />
                         <motion.div
                             animate={{ rotate: 360 }}
@@ -145,11 +143,10 @@ const MobileARView = () => {
                 </div>
             </div>
 
-
-            {/* AI HUD Scanlines */}
+            {}
             <div className="absolute inset-0 pointer-events-none z-50 opacity-[0.03] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]" />
 
-            {/* Back Button */}
+            {}
             <button
                 onClick={() => navigate(-1)}
                 className="absolute top-8 right-6 z-50 w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white"
@@ -157,7 +154,7 @@ const MobileARView = () => {
                 <X size={24} />
             </button>
 
-            {/* AR Markers */}
+            {}
             <AnimatePresence>
                 {arMarkers.map((marker) => (
                     <motion.div

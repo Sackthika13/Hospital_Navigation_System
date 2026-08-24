@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { Department, HospitalDataset, floors } from "@/data/hospitalData";
 
-// ─── Landmark definitions per floor ────────────────────────────────────────
 const LANDMARKS: Record<number, { id: string; label: string; labelTA: string; x: number; y: number; icon: string }[]> = {
     0: [
         { id: "entrance", label: "Main Entrance", labelTA: "முக்கிய நுழைவு", x: 50, y: 90, icon: "🚪" },
@@ -55,10 +54,9 @@ const blockPositions: Record<string, { x: number; y: number; w: number; h: numbe
     "3-B": { x: 55, y: 15, w: 35, h: 70 },
 };
 
-// Build a path via waypoints (elevator if needed)
 function buildPath(dept: Department, viewFloor: number): string {
     const startX = 50;
-    const startY = dept.floor === 0 ? 90 : 18; // entrance or elevator
+    const startY = dept.floor === 0 ? 90 : 18;
 
     const mid1X = startX;
     const mid1Y = Math.min(startY, dept.y) - 5 > 15 ? Math.min(startY, dept.y) - 5 : 50;
@@ -66,7 +64,6 @@ function buildPath(dept: Department, viewFloor: number): string {
     return `M ${startX} ${startY} L ${startX} ${dept.y + 5} L ${dept.x} ${dept.y + 5} L ${dept.x} ${dept.y + 2}`;
 }
 
-// Steps generation
 function buildSteps(dept: Department, lang: "en" | "ta") {
     const steps_en = dept.floor === 0
         ? [
@@ -121,7 +118,6 @@ export default function MobileMapView() {
     const lastAccelRef = useRef(0);
     const stepCountRef = useRef(0);
 
-    // Resolve department
     useEffect(() => {
         const all = HospitalDataset.departments;
         let found: Department | undefined;
@@ -135,21 +131,20 @@ export default function MobileMapView() {
 
         if (found) {
             setDept(found);
-            setViewFloor(found.floor === 0 ? 0 : 0); // always start at ground
-            // Initialize user at Entrance if on ground floor, else at Elevator
+            setViewFloor(found.floor === 0 ? 0 : 0);
+
             setUserPos(found.floor === 0 ? { x: 50, y: 90 } : { x: 50, y: 18 });
         } else {
             setNotFound(true);
         }
     }, [deptId, roomParam]);
 
-    // IPS Tracking Logic (Point 3)
     useEffect(() => {
         if (!isTracking) return;
 
         const handleOrientation = (e: DeviceOrientationEvent) => {
             if (e.alpha !== null) {
-                // Adjust for hospital map orientation if needed (0 is North)
+
                 setOrientation(e.alpha);
             }
         };
@@ -158,27 +153,22 @@ export default function MobileMapView() {
             const accel = e.accelerationIncludingGravity;
             if (!accel) return;
 
-            // Basic step detection using vertical acceleration change
             const totalAccel = Math.sqrt(
                 (accel.x || 0) ** 2 + (accel.y || 0) ** 2 + (accel.z || 0) ** 2
             );
-            
+
             const delta = Math.abs(totalAccel - lastAccelRef.current);
-            if (delta > 2.5) { // Sensitivity threshold
+            if (delta > 2.5) {
                 stepCountRef.current++;
                 lastAccelRef.current = totalAccel;
-                
-                // Move user dot based on orientation
-                // Map coordinates: 0 is North, userPos x/y are percentage
-                // We'll simulate a small movement (0.5%) per step
+
                 setUserPos(prev => {
                     if (!prev) return null;
                     const rad = (orientation * Math.PI) / 180;
-                    // Note: Browser alpha 0 is North, but map layout might differ.
-                    // This is a simplified PDR implementation.
-                    const moveX = Math.sin(rad) * 0.8; 
+
+                    const moveX = Math.sin(rad) * 0.8;
                     const moveY = -Math.cos(rad) * 0.8;
-                    
+
                     return {
                         x: Math.max(5, Math.min(95, prev.x + moveX)),
                         y: Math.max(5, Math.min(95, prev.y + moveY))
@@ -190,7 +180,7 @@ export default function MobileMapView() {
 
         window.addEventListener("deviceorientation", handleOrientation);
         window.addEventListener("devicemotion", handleMotion);
-        
+
         return () => {
             window.removeEventListener("deviceorientation", handleOrientation);
             window.removeEventListener("devicemotion", handleMotion);
@@ -203,7 +193,6 @@ export default function MobileMapView() {
             return;
         }
 
-        // Request permissions for iOS 13+
         if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
             try {
                 const permission = await (DeviceOrientationEvent as any).requestPermission();
@@ -218,7 +207,6 @@ export default function MobileMapView() {
         }
     };
 
-    // Auto-advance steps
     useEffect(() => {
         if (!dept) return;
         const steps = buildSteps(dept, lang);
@@ -230,7 +218,6 @@ export default function MobileMapView() {
         return () => clearTimeout(t);
     }, [dept, activeStep, lang]);
 
-    // Show map path after small delay
     useEffect(() => {
         const t = setTimeout(() => setPathDrawn(true), 1200);
         return () => clearTimeout(t);
@@ -242,7 +229,6 @@ export default function MobileMapView() {
     const steps = dept ? buildSteps(dept, lang) : [];
     const pathD = dept && onDeptFloor ? buildPath(dept, viewFloor) : null;
 
-    // ─── NOT FOUND ────────────────────────────────────────────────────────────
     if (notFound) {
         return (
             <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center p-8 text-center gap-4">
@@ -254,7 +240,6 @@ export default function MobileMapView() {
         );
     }
 
-    // ─── LOADING ──────────────────────────────────────────────────────────────
     if (!dept) {
         return (
             <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center gap-4">
@@ -272,7 +257,7 @@ export default function MobileMapView() {
     return (
         <div className="min-h-screen bg-gray-950 flex flex-col overflow-hidden font-sans">
 
-            {/* ── TOP HEADER ─────────────────────────────────────────────────────── */}
+            {}
             <div className="bg-gray-900 border-b border-white/10 px-4 py-3 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-black text-sm">
                     H+
@@ -283,7 +268,7 @@ export default function MobileMapView() {
                     </h1>
                     <p className="text-indigo-400 text-[10px] font-semibold truncate">QR Navigation • QR வழிசெலுத்தல்</p>
                 </div>
-                {/* Language toggle */}
+                {}
                 <button
                     onClick={() => setLang(l => l === "en" ? "ta" : "en")}
                     className="px-3 py-1.5 rounded-lg bg-white/10 text-white text-xs font-bold border border-white/10"
@@ -292,7 +277,7 @@ export default function MobileMapView() {
                 </button>
             </div>
 
-            {/* ── DESTINATION BANNER ─────────────────────────────────────────────── */}
+            {}
             <motion.div
                 initial={{ y: -20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -325,7 +310,7 @@ export default function MobileMapView() {
                 </button>
             </motion.div>
 
-            {/* ── ARRIVED BANNER ─────────────────────────────────────────────────── */}
+            {}
             <AnimatePresence>
                 {arrived && (
                     <motion.div
@@ -341,7 +326,7 @@ export default function MobileMapView() {
                 )}
             </AnimatePresence>
 
-            {/* ── FLOOR SELECTOR ─────────────────────────────────────────────────── */}
+            {}
             <div className="flex items-center justify-between px-4 py-2 bg-gray-900/80 border-b border-white/5">
                 <div className="flex items-center gap-1.5">
                     <Compass size={14} className="text-indigo-400" />
@@ -379,20 +364,20 @@ export default function MobileMapView() {
                 </div>
             </div>
 
-            {/* ── MAP ─────────────────────────────────────────────────────────────── */}
+            {}
             <div className="flex-1 relative overflow-hidden bg-gray-950" style={{ minHeight: "300px" }}>
                 <svg viewBox="0 0 100 100" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
 
-                    {/* Floor background */}
+                    {}
                     <rect x="2" y="10" width="96" height="80" rx="2" fill="#1e2433" stroke="#2d3748" strokeWidth="0.5" />
 
-                    {/* Corridor */}
+                    {}
                     <rect x="2" y="45" width="96" height="10" fill="#374151" opacity="0.4" />
                     <text x="50" y="51" textAnchor="middle" fill="#6b7280" fontSize="2.5" opacity="0.8">
                         {lang === "ta" ? "நடைபாதை" : "CORRIDOR"}
                     </text>
 
-                    {/* Blocks */}
+                    {}
                     {floorInfo?.blocks.map(block => {
                         const key = `${viewFloor}-${block}`;
                         const pos = blockPositions[key];
@@ -410,11 +395,11 @@ export default function MobileMapView() {
                         );
                     })}
 
-                    {/* Elevator */}
+                    {}
                     <rect x="46" y="12" width="8" height="6" rx="1" fill="#1f2d44" stroke="#6366f1" strokeWidth="0.4" />
                     <text x="50" y="16" textAnchor="middle" fill="#a5b4fc" fontSize="2.2" fontWeight="bold">🛗</text>
 
-                    {/* Entrance (Ground floor) */}
+                    {}
                     {viewFloor === 0 && (
                         <g>
                             <rect x="40" y="87" width="20" height="5" rx="1" fill="#6366f1" opacity="0.15" />
@@ -424,7 +409,7 @@ export default function MobileMapView() {
                         </g>
                     )}
 
-                    {/* ── LANDMARKS ─────────────────────────────────────────────────── */}
+                    {}
                     {landmarks
                         .filter(lm => !(onDeptFloor && lm.x === dept.x && lm.y === dept.y))
                         .map(lm => (
@@ -437,24 +422,24 @@ export default function MobileMapView() {
                             </g>
                         ))}
 
-                    {/* ── YOU ARE HERE (IPS Dot) ─────────────────────── */}
+                    {}
                     {userPos && (
                         <g transform={`rotate(${orientation}, ${userPos.x}, ${userPos.y})`}>
-                            {/* Halo */}
-                            <motion.circle 
-                                cx={userPos.x} cy={userPos.y} r="3.5" 
+                            {}
+                            <motion.circle
+                                cx={userPos.x} cy={userPos.y} r="3.5"
                                 fill="#6366f1" opacity="0.15"
                                 animate={{ r: [3.5, 6, 3.5], opacity: [0.15, 0.05, 0.15] }}
                                 transition={{ duration: 2, repeat: Infinity }}
                             />
-                            {/* Directional Indicator */}
-                            <path 
-                                d={`M ${userPos.x} ${userPos.y - 4} L ${userPos.x - 2.5} ${userPos.y + 1} L ${userPos.x + 2.5} ${userPos.y + 1} Z`} 
-                                fill="#6366f1" 
-                                stroke="white" 
+                            {}
+                            <path
+                                d={`M ${userPos.x} ${userPos.y - 4} L ${userPos.x - 2.5} ${userPos.y + 1} L ${userPos.x + 2.5} ${userPos.y + 1} Z`}
+                                fill="#6366f1"
+                                stroke="white"
                                 strokeWidth="0.3"
                             />
-                            {/* Main Dot */}
+                            {}
                             <circle cx={userPos.x} cy={userPos.y} r="1.8" fill="#6366f1" stroke="white" strokeWidth="0.4" />
                         </g>
                     )}
@@ -483,10 +468,10 @@ export default function MobileMapView() {
                         </g>
                     ) : null}
 
-                    {/* ── ROUTE PATH (same floor as dept) ───────────────────────────── */}
+                    {}
                     {onDeptFloor && pathD && pathDrawn && (
                         <>
-                            {/* Shadow/glow path */}
+                            {}
                             <motion.path
                                 d={pathD}
                                 fill="none"
@@ -499,7 +484,7 @@ export default function MobileMapView() {
                                 animate={{ pathLength: 1 }}
                                 transition={{ duration: 2.5, ease: "easeInOut" }}
                             />
-                            {/* Main dashed path */}
+                            {}
                             <motion.path
                                 d={pathD}
                                 fill="none"
@@ -512,7 +497,7 @@ export default function MobileMapView() {
                                 animate={{ pathLength: 1 }}
                                 transition={{ duration: 2.5, ease: "easeInOut" }}
                             />
-                            {/* Moving traveller dot */}
+                            {}
                             <motion.circle
                                 r="1.5"
                                 fill="#e879f9"
@@ -525,10 +510,10 @@ export default function MobileMapView() {
                         </>
                     )}
 
-                    {/* ── DESTINATION MARKER ────────────────────────────────────────── */}
+                    {}
                     {onDeptFloor && (
                         <g>
-                            {/* Pulsing glow */}
+                            {}
                             <motion.circle
                                 cx={dept.x} cy={dept.y} r="5"
                                 fill="#6366f1" opacity="0.15"
@@ -539,7 +524,7 @@ export default function MobileMapView() {
                             <circle cx={dept.x} cy={dept.y} r="2" fill="#818cf8" />
                             <circle cx={dept.x} cy={dept.y} r="0.8" fill="white" />
 
-                            {/* Label bubble */}
+                            {}
                             <motion.g initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
                                 <rect
                                     x={dept.x - 18} y={dept.y - 13}
@@ -559,7 +544,7 @@ export default function MobileMapView() {
                         </g>
                     )}
 
-                    {/* ── CROSS-FLOOR indicator ─────────────────────────────────────── */}
+                    {}
                     {!onDeptFloor && dept && (
                         <g>
                             <rect x="25" y="38" width="50" height="24" rx="2" fill="#1f2d44" stroke="#6366f1" strokeWidth="0.5" opacity="0.9" />
@@ -574,7 +559,7 @@ export default function MobileMapView() {
                     )}
                 </svg>
 
-                {/* Map legend pill */}
+                {}
                 <div className="absolute bottom-3 left-3 flex items-center gap-2 bg-gray-900/90 border border-white/10 rounded-full px-3 py-1.5">
                     <div className="flex items-center gap-1">
                         <div className="w-2 h-2 rounded-full bg-indigo-500" />
@@ -593,7 +578,7 @@ export default function MobileMapView() {
                 </div>
             </div>
 
-            {/* ── STEP-BY-STEP NAVIGATION ─────────────────────────────────────────── */}
+            {}
             <div className="bg-gray-900 border-t border-white/10 px-4 py-3">
                 <div className="flex items-center gap-2 mb-3">
                     <Navigation size={14} className="text-indigo-400" />
@@ -606,7 +591,7 @@ export default function MobileMapView() {
                     </span>
                 </div>
 
-                {/* Progress bar */}
+                {}
                 <div className="h-1 bg-white/10 rounded-full mb-3 overflow-hidden">
                     <motion.div
                         className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
@@ -615,7 +600,7 @@ export default function MobileMapView() {
                     />
                 </div>
 
-                {/* Steps */}
+                {}
                 <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                     {steps.map((step, i) => (
                         <motion.div
@@ -645,13 +630,13 @@ export default function MobileMapView() {
                 </div>
             </div>
 
-            {/* ── FOOTER ─────────────────────────────────────────────────────────── */}
+            {}
             <div className="bg-gray-950 px-4 py-2 flex items-center justify-between border-t border-white/5">
                 <p className="text-[10px] text-gray-600">© City General Hospital • நகர பொது மருத்துவமனை</p>
                 <p className="text-[10px] text-gray-600">📞 108 · Emergency</p>
             </div>
 
-            {/* ── INFO MODAL ─────────────────────────────────────────────────────── */}
+            {}
             <AnimatePresence>
                 {showInfo && (
                     <motion.div

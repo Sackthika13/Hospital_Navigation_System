@@ -29,10 +29,8 @@ const patients = lines.slice(1).map(line => {
     return patient;
 });
 
-// Update patients.json
 fs.writeFileSync(patientsJsonPath, JSON.stringify(patients, null, 4));
 
-// Update departments.json with missing wards/categories
 const departments = JSON.parse(fs.readFileSync(departmentsJsonPath, 'utf8'));
 
 const categoriesFromCsv = Array.from(new Set(patients.map(p => p.ward)));
@@ -43,12 +41,12 @@ categoriesFromCsv.forEach(cat => {
     );
 
     if (!exists) {
-        // Add new department for the category
+
         const samplePatient = patients.find(p => p.ward === cat);
         departments.push({
             id: cat.toLowerCase().replace(/\s+/g, '_'),
             name: `${cat} Department`,
-            nameTA: cat, // Placeholder for Tamil
+            nameTA: cat,
             floor: samplePatient.floor,
             block: samplePatient.floor === 1 ? 'A' : (samplePatient.floor === 2 ? 'B' : 'C'),
             side: 'Ward Wing',

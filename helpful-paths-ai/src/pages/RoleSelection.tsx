@@ -48,11 +48,11 @@ const RoleSelection = () => {
 
     return (
         <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 relative overflow-hidden font-sans">
-            {/* Soft decorative elements */}
+            {}
             <div className="absolute top-[-5%] right-[-5%] w-[30%] h-[30%] bg-[#FCE4EC] rounded-full blur-[80px] opacity-50" />
             <div className="absolute bottom-[-5%] left-[-5%] w-[30%] h-[30%] bg-[#FCE4EC] rounded-full blur-[80px] opacity-50" />
 
-            {/* Header Section */}
+            {}
             <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -73,7 +73,7 @@ const RoleSelection = () => {
                 <div className="h-1 w-24 bg-[#E91E63] mx-auto mt-4 rounded-full" />
             </motion.div>
 
-            {/* Roles Grid */}
+            {}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 w-full max-w-7xl z-10 px-4">
                 {roles.map((role, index) => (
                     <motion.button
@@ -86,7 +86,7 @@ const RoleSelection = () => {
                         onClick={() => handleRoleSelection(role.id)}
                         className={`${role.bgColor} p-0 rounded-[3rem] flex flex-col items-stretch text-left border-2 ${role.borderColor} shadow-xl shadow-pink-100/50 hover:shadow-2xl hover:shadow-pink-200/60 transition-all group overflow-hidden`}
                     >
-                        {/* Image Header */}
+                        {}
                         <div className="h-56 relative overflow-hidden">
                             <img
                                 src={role.image}
@@ -99,7 +99,7 @@ const RoleSelection = () => {
                             </div>
                         </div>
 
-                        {/* Content */}
+                        {}
                         <div className="p-8 flex flex-col gap-4">
                             <div>
                                 <h3 className="text-3xl font-black text-black leading-none">{role.title}</h3>
@@ -119,7 +119,7 @@ const RoleSelection = () => {
                 ))}
             </div>
 
-            {/* Footer */}
+            {}
             <motion.footer
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}

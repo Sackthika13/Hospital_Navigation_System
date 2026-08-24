@@ -7,7 +7,7 @@ import floorMaps from './dataset/floor_maps.json';
 export interface Department {
   id: string;
   name: string;
-  nameTA: string; // Tamil name
+  nameTA: string;
   floor: number;
   block: string;
   side: string;
@@ -16,7 +16,7 @@ export interface Department {
   category: string;
   keywords: string;
   keywordsTA: string;
-  x: number; // position on floor map (percentage)
+  x: number;
   y: number;
   occupancy?: number;
   waitTime?: number;
@@ -60,7 +60,7 @@ export const getAllDepartments = async (): Promise<Department[]> => {
 };
 
 export const findDepartment = async (query: string, lang: 'en' | 'ta'): Promise<Department | null> => {
-  // Try backend first
+
   try {
     const response = await fetch(`${API_URL}/search?q=${encodeURIComponent(query)}&lang=${lang}`);
     if (response.ok) {
@@ -71,22 +71,18 @@ export const findDepartment = async (query: string, lang: 'en' | 'ta'): Promise<
     console.warn('Backend unavailable, falling back to local search:', error);
   }
 
-  // Local JSON fallback — search departments.json directly
   const q = query.toLowerCase().trim();
   const departments = departmentsDir as Department[];
 
-  // 1. Exact ID match
   let found = departments.find(d => d.id === q);
   if (found) return found;
 
-  // 2. Name / Tamil name match
   found = departments.find(d =>
     d.name.toLowerCase().includes(q) ||
     d.nameTA.includes(q)
   );
   if (found) return found;
 
-  // 3. Keywords match
   found = departments.find(d => {
     const kw = d.keywords.split(',').map(k => k.trim().toLowerCase());
     const kwTA = d.keywordsTA.split(',').map(k => k.trim());
@@ -95,7 +91,6 @@ export const findDepartment = async (query: string, lang: 'en' | 'ta'): Promise<
   });
   if (found) return found;
 
-  // 4. Room number match
   found = departments.find(d => d.room.toLowerCase().includes(q));
   return found || null;
 };
@@ -117,7 +112,6 @@ export async function findPatient(criteria: { q?: string; name?: string; id?: st
     console.warn('Patient backend unavailable, falling back to local search:', error);
   }
 
-  // Local fallback
   const patients = patientsDir as Patient[];
   const found = patients.find(p => {
     if (criteria.id && p.id.toLowerCase() === criteria.id.toLowerCase()) return true;

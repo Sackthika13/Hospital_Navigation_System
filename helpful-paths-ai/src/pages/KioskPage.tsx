@@ -33,12 +33,10 @@ export default function KioskPage() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const msgIdRef = useRef(0);
 
-
   const [doctorForm, setDoctorForm] = useState({ patientName: "", patientId: "", department: "" });
   const [othersForm, setOthersForm] = useState({ patientName: "", patientId: "", phoneNumber: "", wardNumber: "", category: "", floorNumber: "" });
   const [showRoleForm, setShowRoleForm] = useState(role !== 'patient');
 
-  // Send greeting on mount / language change
   useEffect(() => {
     let content = "";
     if (role === 'doctor') {
@@ -50,7 +48,7 @@ export default function KioskPage() {
       const gTA = "🏥 **பொது உதவி**\nஇருப்பிடம் கண்டறிய அல்லது கேள்விகளைக் கேட்க வார்டு எண்ணை வழங்கவும்.";
       content = `${gEN}\n\n---\n\n${gTA}`;
     } else {
-      // Patient Role
+
       const gEN = "🏥 **Patient Portal**\nWelcome! You can see the departments below or use the **AI Diagnostic Assistant** to find the right department based on your symptoms.\n\n👨‍⚕️ **Dr. Rajesh** (Cardiology) - Room 104\n👩‍⚕️ **Dr. Priya** (Pediatrics) - Room 210";
       const gTA = "🏥 **நோயாளி போர்டல்**\nநல்வரவு! நீங்கள் கீழே உள்ள துறைகளைக் காணலாம் அல்லது உங்கள் அறிகுறிகளின் அடிப்படையில் சரியான பிரிவைக் கண்டறிய **AI கண்டறியும் உதவியாளரை** பயன்படுத்தலாம்.\n\n👨‍⚕️ **டாக்டர். ராஜேஷ்** (இதய நோய்) - அறை 104\n👩‍⚕️ **டாக்டர். பிரியா** (குழந்தை நலம்) - அறை 210";
       content = `${gEN}\n\n---\n\n${gTA}`;
@@ -65,7 +63,6 @@ export default function KioskPage() {
     setActiveFloor(0);
   }, [lang, role]);
 
-  // Auto-scroll chat
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
@@ -82,7 +79,6 @@ export default function KioskPage() {
     };
     setMessages(prev => [...prev, userMsg]);
 
-    // Try finding patient or department
     const patient = await findPatient({ name: patientName, id: patientId });
     const dept = await findDepartment(department || patient?.dept?.id || "", lang);
 
@@ -123,7 +119,6 @@ export default function KioskPage() {
     };
     setMessages(prev => [...prev, userMsg]);
 
-    // Try finding patient first if identifying info is provided
     const patient = await findPatient({
       name: patientName,
       id: patientId,
@@ -154,7 +149,6 @@ export default function KioskPage() {
   const handleQuery = useCallback(async (query: string) => {
     if (!query.trim()) return;
 
-    // Language Detection (Point 2)
     const isTamil = /[\u0B80-\u0BFF]/.test(query);
     if (isTamil && lang !== 'ta') {
       setLang('ta');
@@ -164,7 +158,6 @@ export default function KioskPage() {
     setMessages(prev => [...prev, userMsg]);
     setInput("");
 
-    // Try patient search first if it looks like an ID
     if (/^P\d+$/.test(query.toUpperCase())) {
       const patient = await findPatient({ q: query });
       if (patient && patient.dept) {
@@ -193,7 +186,7 @@ export default function KioskPage() {
           ...prev,
           { id: ++msgIdRef.current, role: "bot", content },
         ]);
-        // Voice output
+
         speakBilingual(bilingual.en, bilingual.ta);
       } else {
         const notFoundTA = "❌ மன்னிக்கவும், அந்த பிரிவை கண்டுபிடிக்க முடியவில்லை.\n\nதயவுசெய்து மீண்டும் முயற்சிக்கவும் அல்லது கீழே உள்ள பொத்தான்களை பயன்படுத்தவும்.";
@@ -208,11 +201,11 @@ export default function KioskPage() {
 
   const speakText = (text: string, l: "en" | "ta", onEnd?: () => void) => {
     if (!("speechSynthesis" in window)) return;
-    // Clean text for speech
+
     const clean = text.replace(/[📍🏢➡️❌🏥🧱🏷️🧭📂]|\*\*/g, "").replace(/\n/g, ". ");
     const utterance = new SpeechSynthesisUtterance(clean);
     utterance.lang = l === "ta" ? "ta-IN" : "en-IN";
-    utterance.rate = 0.85; // Slightly slower for elderly users
+    utterance.rate = 0.85;
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => {
       if (onEnd) {
@@ -228,7 +221,7 @@ export default function KioskPage() {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     speakText(en, "en", () => {
-      // Small pause between languages
+
       setTimeout(() => {
         speakText(ta, "ta");
       }, 500);
@@ -272,7 +265,6 @@ export default function KioskPage() {
   const handleDetectedWard = (text: string) => {
     setShowCamera(false);
 
-    // Check if it's a URL (QR Code likely contains a deep link)
     if (text.includes('/navigate?')) {
       const url = new URL(text);
       const deptId = url.searchParams.get('deptId');
@@ -285,11 +277,9 @@ export default function KioskPage() {
     handleQuery(text);
   };
 
-
-
   return (
     <div className="min-h-screen kiosk-gradient flex flex-col">
-      {/* Header */}
+      {}
       <header className="glass-surface px-8 py-3 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-display font-bold text-xl glow-primary">
@@ -306,7 +296,6 @@ export default function KioskPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-
 
           <button
             onClick={() => setShowCamera(true)}
@@ -332,9 +321,9 @@ export default function KioskPage() {
         </div>
       </header>
 
-      {/* Main Content */}
+      {}
       <div className="flex-1 flex flex-col lg:flex-row gap-3 p-3 overflow-hidden">
-        {/* Map Panel */}
+        {}
         <motion.div
           layout
           className="lg:w-1/2 glass-surface rounded-2xl p-4 flex flex-col gap-3"
@@ -362,7 +351,7 @@ export default function KioskPage() {
             </AnimatePresence>
           </div>
 
-          {/* Ward Info Card */}
+          {}
           <AnimatePresence mode="wait">
             {highlightDept && (
               <motion.div
@@ -376,7 +365,7 @@ export default function KioskPage() {
             )}
           </AnimatePresence>
 
-          {/* Quick Buttons */}
+          {}
           <div>
             <p className="text-sm font-bold text-primary mb-3 px-1">
               Quick Search • விரைவு தேடல்
@@ -385,7 +374,7 @@ export default function KioskPage() {
           </div>
         </motion.div>
 
-        {/* Chat Panel */}
+        {}
         <div className="lg:w-1/2 glass-surface rounded-2xl flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-border flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full animate-pulse bg-primary`} />
@@ -586,7 +575,7 @@ export default function KioskPage() {
         </div>
       </div>
 
-      {/* Camera Assistant Overlay */}
+      {}
       <AnimatePresence>
         {showCamera && (
           <CameraAssistant
@@ -597,7 +586,7 @@ export default function KioskPage() {
         )}
       </AnimatePresence>
 
-      {/* Footer */}
+      {}
       <footer className="px-6 py-2 text-center text-xs text-muted-foreground">
         Touch Screen • Voice Input • Multi-language Support | தொடு திரை • குரல் உள்ளீடு • பல மொழி ஆதரவு
       </footer>

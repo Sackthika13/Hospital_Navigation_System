@@ -50,7 +50,7 @@ export default function WardInfoCard({ dept, lang }: WardInfoCardProps) {
       animate={{ opacity: 1, y: 0 }}
       className="rounded-xl bg-secondary border border-border overflow-hidden"
     >
-      {/* Header */}
+      {}
       <div className="bg-primary/10 border-b border-border px-4 py-3 flex items-center gap-3">
         <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground text-sm font-bold">
           {dept.room}
@@ -64,7 +64,7 @@ export default function WardInfoCard({ dept, lang }: WardInfoCardProps) {
         </div>
       </div>
 
-      {/* Details grid */}
+      {}
       <div className="p-4 grid grid-cols-2 gap-3">
         {items.map((item, i) => (
           <div
@@ -80,7 +80,7 @@ export default function WardInfoCard({ dept, lang }: WardInfoCardProps) {
         ))}
       </div>
 
-      {/* Futuristic Tools (Point 8) */}
+      {}
       <div className="p-4 pt-0 border-t border-border/30 mt-2 grid grid-cols-2 gap-3">
         <div className="bg-primary/5 p-3 rounded-xl border border-primary/10 flex flex-col items-center justify-center text-center gap-2">
           <div className="w-16 h-16 bg-white p-1 rounded-lg shadow-inner flex items-center justify-center">

@@ -25,11 +25,9 @@ const verify = () => {
 
     console.log('Loaded all JSON files.');
 
-    // Verify campus buildings
     const buildingIds = new Set(campus.buildings.map(b => b.id));
     console.log(`Buildings found: ${Array.from(buildingIds).join(', ')}`);
 
-    // Verify layout blocks
     layout.forEach(floor => {
         floor.blocks.forEach(blockId => {
             if (!buildingIds.has(blockId)) {
@@ -38,7 +36,6 @@ const verify = () => {
         });
     });
 
-    // Verify departments
     const deptIds = new Set();
     departments.forEach(dept => {
         if (deptIds.has(dept.id)) {
@@ -56,7 +53,6 @@ const verify = () => {
         }
     });
 
-    // Verify floor maps
     Object.keys(floorMaps.floors).forEach(floorNum => {
         const floorConfig = floorMaps.floors[floorNum];
         const layoutFloor = layout.find(f => f.floor === parseInt(floorNum));

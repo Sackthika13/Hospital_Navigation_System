@@ -48,7 +48,6 @@ const CameraAssistant: React.FC<CameraAssistantProps> = ({ onDetected, onClose, 
         const context = canvasRef.current.getContext('2d');
         if (!context) return;
 
-        // Draw video frame to canvas
         canvasRef.current.width = videoRef.current.videoWidth;
         canvasRef.current.height = videoRef.current.videoHeight;
         context.drawImage(videoRef.current, 0, 0);
@@ -60,18 +59,16 @@ const CameraAssistant: React.FC<CameraAssistantProps> = ({ onDetected, onClose, 
                 { logger: m => console.log(m) }
             );
 
-            // 1. Check for URL patterns (QR IPS Tracking)
             if (text.includes('/navigate?') || text.includes('http')) {
                 onDetected(text.trim());
                 return;
             }
 
-            // 2. Clean text to find numbers (ward numbers)
             const matches = text.match(/\d+/g);
             if (matches && matches.length > 0) {
                 onDetected(matches[0]);
             } else {
-                // If no direct number, maybe it's a department name? 
+
                 const firstLine = text.split('\n')[0].trim();
                 if (firstLine.length > 2) {
                     onDetected(firstLine);
@@ -84,7 +81,6 @@ const CameraAssistant: React.FC<CameraAssistantProps> = ({ onDetected, onClose, 
         }
     }, [isProcessing, onDetected]);
 
-    // Auto-process every 3 seconds while active
     useEffect(() => {
         const interval = setInterval(() => {
             if (!isProcessing) captureAndProcess();
@@ -135,14 +131,14 @@ const CameraAssistant: React.FC<CameraAssistantProps> = ({ onDetected, onClose, 
                                 className="w-full h-full object-cover opacity-70"
                             />
 
-                            {/* Scanning UI Grid */}
+                            {}
                             <div className="absolute inset-0 grid grid-cols-4 grid-rows-4 pointer-events-none opacity-20">
                                 {Array.from({ length: 16 }).map((_, i) => (
                                     <div key={i} className="border-[0.5px] border-white/30" />
                                 ))}
                             </div>
 
-                            {/* Scanning Bracket */}
+                            {}
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <div className="w-64 h-64 border-2 border-primary/30 rounded-3xl relative">
                                     <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary -translate-x-1 -translate-y-1 rounded-tl-xl" />
@@ -150,7 +146,7 @@ const CameraAssistant: React.FC<CameraAssistantProps> = ({ onDetected, onClose, 
                                     <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary -translate-x-1 translate-y-1 rounded-bl-xl" />
                                     <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary translate-x-1 translate-y-1 rounded-br-xl" />
 
-                                    {/* Scanning Line */}
+                                    {}
                                     <motion.div
                                         className="absolute top-0 left-0 right-0 h-1 bg-primary/50 shadow-[0_0_15px_rgba(233,30,99,0.8)]"
                                         animate={{ top: ['0%', '100%', '0%'] }}
@@ -174,7 +170,7 @@ const CameraAssistant: React.FC<CameraAssistantProps> = ({ onDetected, onClose, 
                         </div>
                     )}
 
-                    {/* AR Markers (Point 8) */}
+                    {}
                     <AnimatePresence>
                         {!isProcessing && !error && (
                             <>

@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    /* Clean Light Theme */
+
     --background: 0 0% 100%;
     --foreground: 222 47% 11%;
 
@@ -17,11 +17,11 @@
     --popover-foreground: 222 47% 11%;
 
     --primary: 340 82% 52%;
-    /* Pink Primary */
+
     --primary-foreground: 0 0% 100%;
 
     --secondary: 340 100% 97%;
-    /* Very Light Pink */
+
     --secondary-foreground: 340 82% 52%;
 
     --muted: 210 40% 96.1%;
@@ -39,7 +39,6 @@
 
     --radius: 1.25rem;
 
-    /* Custom tokens for Hospital UI - Light Mode */
     --kiosk-glow: 340 82% 52%;
     --kiosk-surface: 0 0% 100%;
     --kiosk-surface-hover: 340 100% 98%;

@@ -27,19 +27,15 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
   const floorInfo = floors.find(f => f.floor === activeFloor);
   if (!floorInfo) return null;
 
-  // Real GPS mapping logic (experimental)
   const hasGps = latitude && longitude;
 
-  // Map lat/lng to 0-100 x/y coords
   const getGpsPos = () => {
     if (!latitude || !longitude) return { x: 50, y: activeFloor === 0 ? 92 : 15 };
 
-    // Bounds for simulation/demo (adjust to real hospital bounds)
     const bounds = { n: 13.0827, s: 13.0820, w: 80.2700, e: 80.2710 };
     const px = ((longitude - bounds.w) / (bounds.e - bounds.w)) * 100;
     const py = 100 - ((latitude - bounds.s) / (bounds.n - bounds.s)) * 100;
 
-    // Clamp to map area
     return {
       x: Math.max(5, Math.min(95, px)),
       y: Math.max(10, Math.min(90, py))
@@ -74,7 +70,7 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
         </div>
       </div>
 
-      {/* Radar Overlay (Optional UI) */}
+      {}
       <div className="absolute top-3 right-3 z-10">
         <div className="w-12 h-12 rounded-full border border-primary/20 bg-primary/5 flex items-center justify-center overflow-hidden">
           <motion.div
@@ -87,16 +83,16 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
       </div>
 
       <svg viewBox="0 0 100 100" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Floor outline */}
+        {}
         <rect x="2" y="10" width="96" height="80" rx="2" fill="hsl(var(--floor-ground))" stroke="hsl(var(--border))" strokeWidth="0.5" />
 
-        {/* Corridor */}
+        {}
         <rect x="2" y="45" width="96" height="10" fill="hsl(var(--muted))" opacity="0.3" />
         <text x="50" y="51" textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="2.5" opacity="0.6">
           CORRIDOR / நடைபாதை
         </text>
 
-        {/* Blocks */}
+        {}
         {floorInfo.blocks.map(block => {
           const key = `${activeFloor}-${block}`;
           const pos = blockPositions[key];
@@ -118,11 +114,11 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
           );
         })}
 
-        {/* Elevator / Stairs */}
+        {}
         <rect x="46" y="12" width="8" height="6" rx="1" fill="hsl(var(--secondary))" stroke="hsl(var(--primary))" strokeWidth="0.3" />
         <text x="50" y="16" textAnchor="middle" fill="hsl(var(--primary))" fontSize="2">🛗</text>
 
-        {/* Entrance (ground floor only) */}
+        {}
         {activeFloor === 0 && (
           <g>
             <rect x="40" y="87" width="20" height="4" rx="1" fill="hsl(var(--primary))" opacity="0.1" />
@@ -132,7 +128,7 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
           </g>
         )}
 
-        {/* User Location (GPS) */}
+        {}
         <g>
           <motion.circle
             cx={userPos.x} cy={userPos.y} r="3"
@@ -159,11 +155,10 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
           </text>
         </g>
 
-
-        {/* Highlighted department & Path */}
+        {}
         {highlightDept && highlightDept.floor === activeFloor && (
           <g>
-            {/* Pulsing marker */}
+            {}
             <motion.circle
               cx={highlightDept.x} cy={highlightDept.y} r="5"
               fill="hsl(var(--primary))" opacity="0.15"
@@ -179,7 +174,7 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
             <circle cx={highlightDept.x} cy={highlightDept.y} r="2" fill="hsl(var(--primary))" />
             <circle cx={highlightDept.x} cy={highlightDept.y} r="0.8" fill="hsl(var(--primary-foreground))" />
 
-            {/* Label */}
+            {}
             <motion.g initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }}>
               <rect
                 x={highlightDept.x - 15} y={highlightDept.y - 10}
@@ -203,7 +198,7 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
               </text>
             </motion.g>
 
-            {/* Path from entrance/elevator */}
+            {}
             {activeFloor === 0 ? (
               <>
                 <motion.path
@@ -217,7 +212,7 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
                   animate={{ pathLength: 1 }}
                   transition={{ duration: 2, ease: "easeInOut" }}
                 />
-                {/* Moving Dot representing user GPS movement */}
+                {}
                 <motion.circle
                   r="1.2"
                   fill="#E91E63"
@@ -241,7 +236,7 @@ export default function FloorMap({ activeFloor, highlightDept, lang }: FloorMapP
                   animate={{ pathLength: 1 }}
                   transition={{ duration: 2, ease: "easeInOut" }}
                 />
-                {/* Moving Dot representing user GPS movement */}
+                {}
                 <motion.circle
                   r="1.2"
                   fill="#E91E63"

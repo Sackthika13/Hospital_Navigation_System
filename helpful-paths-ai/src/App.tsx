@@ -21,7 +21,7 @@ const App = () => (
           <Route path="/" element={<RoleSelection />} />
           <Route path="/kiosk" element={<KioskPage />} />
           <Route path="/ar-navigation" element={<MobileARView />} />
-          {/* QR-scan mobile navigation — works on any phone browser */}
+          {}
           <Route path="/navigate" element={<MobileMapView />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

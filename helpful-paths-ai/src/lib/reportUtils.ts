@@ -102,7 +102,7 @@ export const printHospitalReport = (
                 window.onload = () => {
                     setTimeout(() => {
                         window.print();
-                        // window.close(); // Optional: close tab after printing
+
                     }, 500);
                 };
             </script>
